@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TILATA SMART SHOP</title>
+    <style>
+        /* ===== ЗАМАНБАП ЖӨНӨКӨЙ ДИЗАЙН ===== */
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --input-bg: #0f172a;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gradient: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding: 15px; }
+        
+        .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 15px; }
+
+        /* ===== БАШКЫ БӨЛҮК ===== */
+        .header { text-align: center; padding: 10px 0 20px; }
+        .header h1 { font-size: 22px; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+        .header p { color: var(--muted); font-size: 13px; }
+
+        /* ===== КАРТОЧКАЛАР ===== */
+        .card { background: var(--card); border-radius: 16px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+
+        /* ===== ИЗДӨӨ БӨЛҮГҮ ===== */
+        .search-box { display: flex; gap: 10px; margin-bottom: 15px; }
+        .search-input { flex: 1; background: var(--input-bg); border: 1px solid var(--border); color: var(--text); padding: 14px; border-radius: 12px; font-size: 16px; outline: none; transition: border 0.2s; }
+        .search-input:focus { border-color: var(--primary); }
+        .btn-search { background: var(--gradient); color: white; border: none; padding: 0 20px; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; transition: opacity 0.2s; }
+        .btn-search:active { opacity: 0.8; }
+
+        .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-action { background: var(--input-bg); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: background 0.2s; }
+        .btn-action:active { background: var(--border); }
+        .btn-action.voice { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: var(--primary); }
+        .btn-action.voice.recording { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: var(--danger); animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* ===== АДМИН ПАНЕЛЬ ===== */
+        .admin-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; cursor: pointer; }
+        .admin-title h3 { font-size: 16px; color: var(--warning); display: flex; align-items: center; gap: 8px; }
+        .admin-title span { color: var(--muted); font-size: 12px; }
+        
+        .admin-form { display: none; flex-direction: column; gap: 10px; }
+        .admin-form.open { display: flex; }
+        .admin-input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-size: 14px; outline: none; }
+        .admin-input:focus { border-color: var(--primary); }
+        
+        .form-buttons { display: flex; gap: 10px; margin-top: 5px; }
+        .btn-add { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 15px; cursor: pointer; flex: 1; transition: background 0.2s; }
+        .btn-add:active { background: var(--primary-hover); }
+        .btn-cancel { background: var(--border); color: var(--text); border: none; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 15px; cursor: pointer; display: none; }
+        .btn-cancel.show { display: block; }
+
+        /* ===== ТОВАР ТИЗМЕСИ ===== */
+        .product-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 15px; }
+        .product-item { background: var(--input-bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .product-info { flex: 1; }
+        .product-info strong { display: block; font-size: 14px; margin-bottom: 2px; }
+        .product-info span { color: var(--primary); font-weight: 600; font-size: 13px; }
+        .product-actions { display: flex; gap: 6px; }
+        .btn-edit { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .btn-delete { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+
+        /* ===== МОДАЛ ТЕРЕЗЕ ===== */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-box { background: var(--card); padding: 25px; border-radius: 20px; width: 100%; max-width: 350px; text-align: center; border: 1px solid var(--border); animation: pop 0.3s ease-out; }
+        @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .modal-icon { font-size: 50px; margin-bottom: 10px; }
+        .modal-title { font-size: 20px; margin-bottom: 10px; font-weight: 700; }
+        .modal-title.success { color: var(--primary); }
+        .modal-title.error { color: var(--danger); }
+        .modal-text { color: var(--muted); font-size: 15px; line-height: 1.5; margin-bottom: 20px; }
+        .modal-price { font-size: 26px; color: var(--primary); font-weight: 800; margin-top: 10px; }
+        .modal-btn { background: var(--gradient); color: white; border: none; padding: 14px; border-radius: 12px; width: 100%; font-weight: 600; font-size: 16px; cursor: pointer; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🤖 TILATA ROBOT</h1>
+            <p>Универсалдуу акылдуу сатуучу</p>
+        </div>
+
+        <!-- КАРДАР ҮЧҮН ИЗДӨӨ БӨЛҮГҮ -->
+        <div class="card">
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="Товардын атын жазыңыз..." autocomplete="off">
+                <button class="btn-search" onclick="searchProduct()">Издөө</button>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-action voice" id="voiceBtn" onclick="startVoice()">🎙️ Үн менен айтуу</button>
+                <button class="btn-action" onclick="speakLastResult()">🔊 Жоопту угуу</button>
+            </div>
+        </div>
+
+        <!-- АДМИН ПАНЕЛЬ -->
+        <div class="card">
+            <div class="admin-title" onclick="toggleAdmin()">
+                <h3>⚙️ Товар башкаруу</h3>
+                <span id="adminToggleText">Ачуу ▼</span>
+            </div>
+            
+            <div class="admin-form" id="adminForm">
+                <!-- Жашыруун ID (өзгөртүү үчүн керек) -->
+                <input type="hidden" id="editId">
+                
+                <input type="text" id="pName" class="admin-input" placeholder="Товардын аты (Мисалы: iPhone 13)">
+                <input type="text" id="pModel" class="admin-input" placeholder="Модели (Мисалы: 128GB)">
+                <input type="number" id="pPrice" class="admin-input" placeholder="Баасы (сом менен)">
+                <input type="text" id="pBarcode" class="admin-input" placeholder="Штрих-код (милдеттүү эмес)">
+                
+                <div class="form-buttons">
+                    <button class="btn-add" id="submitBtn" onclick="saveProduct()">➕ Базага кошуу</button>
+                    <button class="btn-cancel" id="cancelBtn" onclick="cancelEdit()">✖ Жокко чыгаруу</button>
+                </div>
+                
+                <div class="product-list" id="productList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЖЫЙЫНТЫК ЧЫГАРУУЧУ ТЕРЕЗЕ -->
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div class="modal-icon" id="mIcon">🤖</div>
+            <div class="modal-title" id="mTitle">Табылды</div>
+            <div class="modal-text" id="mText"></div>
+            <button class="modal-btn" onclick="closeModal()">Жабуу</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. МААЛЫМАТ БАЗАСЫ
+        // ==========================================
+        const defaultProducts = [
+            { id: 1, name: "наушник airpods", model: "Pro 2", price: "2500", barcode: "111222" },
+            { id: 2, name: "iphone 13", model: "128GB Blue", price: "65000", barcode: "333444" },
+            { id: 3, name: "зарядка type-c", model: "20W", price: "800", barcode: "555666" },
+            { id: 4, name: "чехол iphone", model: "Силикон", price: "350", barcode: "777888" }
+        ];
+
+        let products = JSON.parse(localStorage.getItem('tilata_db_v3')) || defaultProducts;
+        let lastSearchedProduct = null; 
+        let isEditing = false; // Азыр өзгөртүү режиминдебизби?
+
+        document.addEventListener('DOMContentLoaded', renderProducts);
+
+        // ==========================================
+        // 2. ТОВАР КОШУУ ЖАНА ӨЗГӨРТҮҮ (Сактоо)
+        // ==========================================
+        function saveProduct() {
+            const name = document.getElementById('pName').value.trim();
+            const model = document.getElementById('pModel').value.trim();
+            const price = document.getElementById('pPrice').value.trim();
+            const barcode = document.getElementById('pBarcode').value.trim();
+            const editId = document.getElementById('editId').value;
+
+            if (!name || !price) {
+                showModal("error", "⚠️", "Ката", "Товардын атын жана баасын жазыңыз!");
+                return;
+            }
+
+            if (isEditing && editId) {
+                // --- ӨЗГӨРТҮҮ РЕЖИМИ ---
+                const index = products.findIndex(p => p.id == editId);
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index],
+                        name: name.toLowerCase(),
+                        model: model || "Көрсөтүлгөн эмес",
+                        price: price,
+                        barcode: barcode || ""
+                    };
+                    showModal("success", "✅", "Өзгөртүлдү!", `${name} ийгиликтүү жаңыртылды.`);
+                }
+            } else {
+                // --- ЖАҢЫ КОШУУ РЕЖИМИ ---
+                const newProduct = {
+                    id: Date.now(),
+                    name: name.toLowerCase(),
+                    model: model || "Көрсөтүлгөн эмес",
+                    price: price,
+                    barcode: barcode || ""
+                };
+                products.unshift(newProduct);
+                showModal("success", "✅", "Ийгиликтүү!", `${name} базага кошулду.`);
+            }
+
+            localStorage.setItem('tilata_db_v3', JSON.stringify(products));
+            resetForm();
+            renderProducts();
+        }
+
+        // ==========================================
+        // 3. ӨЗГӨРТҮҮГӨ ДАЯРДОО
+        // ==========================================
+        function editProduct(id) {
+            const product = products.find(p => p.id == id);
+            if (!product) return;
+
+            // Формага маалыматтарды толтуруу
+            document.getElementById('editId').value = product.id;
+            document.getElementById('pName').value = product.name;
+            document.getElementById('pModel').value = product.model !== "Көрсөтүлгөн эмес" ? product.model : "";
+            document.getElementById('pPrice').value = product.price;
+            document.getElementById('pBarcode').value = product.barcode;
+
+            // Баскычтардын тексттерин өзгөртүү
+            document.getElementById('submitBtn').innerHTML = "💾 Сактоо";
+            document.getElementById('submitBtn').style.background = "var(--warning)";
+            document.getElementById('cancelBtn').classList.add('show');
+            isEditing = true;
+
+            // Формага скролл жасоо
+            document.getElementById('adminForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Жокко чыгаруу (өзгөртүүдөн баш тартуу)
+        function cancelEdit() {
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('editId').value = '';
+            document.getElementById('pName').value = '';
+            document.getElementById('pModel').value = '';
+            document.getElementById('pPrice').value = '';
+            document.getElementById('pBarcode').value = '';
+            
+            document.getElementById('submitBtn').innerHTML = "➕ Базага кошуу";
+            document.getElementById('submitBtn').style.background = "var(--primary)";
+            document.getElementById('cancelBtn').classList.remove('show');
+            isEditing = false;
+        }
+
+        // ==========================================
+        // 4. ӨЧҮРҮҮ
+        // ==========================================
+        function deleteProduct(id) {
+            if(confirm("Бул товарды өчүрөсүзбү?")) {
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('tilata_db_v3', JSON.stringify(products));
+                renderProducts();
+                
+                // Эгер өчүрүлүп жаткан товар азыр өзгөртүлүп жатса, форманы тазалоо
+                if (document.getElementById('editId').value == id) {
+                    resetForm();
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. ТИЗМЕНИ КӨРСӨТҮҮ
+        // ==========================================
+        function renderProducts() {
+            const list = document.getElementById('productList');
+            list.innerHTML = '';
+            if (products.length === 0) {
+                list.innerHTML = '<p style="color:var(--muted); font-size:13px; text-align:center;">База бош.</p>';
+                return;
+            }
+            products.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'product-item';
+                div.innerHTML = `
+                    <div class="product-info">
+                        <strong>${p.name}</strong>
+                        <span>${p.price} сом</span>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-edit" onclick="editProduct(${p.id})">✏️ Өзгөртүү</button>
+                        <button class="btn-delete" onclick="deleteProduct(${p.id})">🗑️ Өчүрүү</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // 6. ИЗДӨӨ
+        // ==========================================
+        function searchProduct() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!query) {
+                showModal("error", "⚠️", "Көңүл буруңуз", "Издөө үчүн товардын атын жазыңыз.");
+                return;
+            }
+
+            const found = products.find(p => p.name.includes(query) || p.barcode === query);
+
+            if (found) {
+                lastSearchedProduct = found;
+                showModal("success", "✅", "Табылды!", `
+                    <b style="font-size:18px;">${found.name.toUpperCase()}</b><br>
+                    <span style="font-size:13px; color:var(--muted);">Модели: ${found.model}</span>
+                    <div class="modal-price">${found.price} сом</div>
+                `);
+                speakProduct(found);
+            } else {
+                lastSearchedProduct = null;
+                showModal("error", "❌", "Табылган жок", `Кечиресиз, "${query}" деген товар табылган жок.`);
+            }
+        }
+
+        // ==========================================
+        // 7. ҮН МЕНЕН ИШТӨӨ
+        // ==========================================
+        function latinize(text) {
+            const map = {
+                'а':'a', 'б':'b', 'в':'v', 'г':'g', 'д':'d', 'е':'e', 'ё':'yo', 'ж':'j', 'з':'z', 'и':'i', 'й':'y',
+                'к':'k', 'л':'l', 'м':'m', 'н':'n', 'ң':'ng', 'о':'o', 'ө':'oo', 'п':'p', 'р':'r', 'с':'s',
+                'т':'t', 'у':'u', 'ү':'uu', 'ф':'f', 'х':'h', 'ц':'ts', 'ч':'ch', 'ш':'sh', 'щ':'sh',
+                'ъ':'', 'ы':'y', 'ь':'', 'э':'e', 'ю':'yu', 'я':'ya'
+            };
+            return text.split('').map(c => map[c.toLowerCase()] || c).join('');
+        }
+
+        function startVoice() {
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                showModal("error", "🌐", "Колдоого алынбайт", "Браузер үнү колдобойт. Chrome колдонуңуз.");
+                return;
+            }
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'ky-KG';
+            const btn = document.getElementById('voiceBtn');
+
+            recognition.onstart = () => {
+                btn.classList.add('recording');
+                btn.innerHTML = "🔴 Угуп жатам...";
+            };
+
+            recognition.onresult = (event) => {
+                const text = event.results[0][0].transcript;
+                document.getElementById('searchInput').value = text;
+                searchProduct();
+            };
+
+            recognition.onend = () => {
+                btn.classList.remove('recording');
+                btn.innerHTML = "🎙️ Үн менен айтуу";
+            };
+
+            recognition.start();
+        }
+
+        function speakProduct(product) {
+            if (!('speechSynthesis' in window)) return;
+            
+            const text = `${product.name}. Баасы ${product.price} сом.`;
+            const latinText = latinize(text);
+
+            const utterance = new SpeechSynthesisUtterance(latinText);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.85;
+            
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakLastResult() {
+            if (lastSearchedProduct) {
+                speakProduct(lastSearchedProduct);
+            } else {
+                const utterance = new SpeechSynthesisUtterance(latinize("Салам! Мен TILATA роботмун. Товардын атын жазыңыз."));
+                utterance.lang = 'ru-RU';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ==========================================
+        // 8. ЖАРДАМЧЫ ФУНКЦИЯЛАР
+        // ==========================================
+        function showModal(type, icon, title, text) {
+            document.getElementById('mIcon').innerText = icon;
+            document.getElementById('mTitle').className = `modal-title ${type}`;
+            document.getElementById('mTitle').innerText = title;
+            document.getElementById('mText').innerHTML = text;
+            document.getElementById('resultModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        function toggleAdmin() {
+            const form = document.getElementById('adminForm');
+            const text = document.getElementById('adminToggleText');
+            form.classList.toggle('open');
+            text.innerText = form.classList.contains('open') ? "Жабуу ▲" : "Ачуу ▼";
+        }
+    </script>
+</body>
+</html>
